@@ -14,8 +14,15 @@ public class InventoryService : IInventoryService
         _context = context;
     }
 
-    public async Task<Product> AddProductAsync(Product product)
+    public async Task<Product> AddProductAsync(CreateProductRequest request)
     {
+        var product = new Product(
+            Guid.NewGuid(), 
+            request.Name, 
+            request.Price, 
+            request.Quantity
+        );
+
         _context.Products.Add(product);
         await _context.SaveChangesAsync();
         return product;

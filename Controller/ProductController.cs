@@ -54,9 +54,7 @@ public class ProductsController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<ActionResult<ProductResponse>> Create(CreateProductRequest request)
     {
-        // TODO MOVE create product inside service layer
-        var newProduct = new Product(Guid.NewGuid(), request.Name, request.Price, request.Quantity);
-        await _service.AddProductAsync(newProduct);
+        var newProduct = await _service.AddProductAsync(request);
 
         var response = new ProductResponse(newProduct.Id, newProduct.Name, newProduct.Price, newProduct.Quantity);
         return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
@@ -78,7 +76,6 @@ public class ProductsController : ControllerBase
     {
         var updatedProduct = await _service.UpdateProductQuantityAsync(id, request.NewQuantity);
         if (updatedProduct is null) return NotFound();
-        // TODO use DTO for responses
         return Ok(new ProductResponse(updatedProduct.Id, updatedProduct.Name, updatedProduct.Price, updatedProduct.Quantity));
     }
 
@@ -87,7 +84,6 @@ public class ProductsController : ControllerBase
     public async Task<IActionResult> Delete(Guid id)
     {
         var success = await _service.DeleteProductAsync(id);
-        // TODO add global exception
         if (!success) return NotFound();
         return NoContent();
     }

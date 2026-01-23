@@ -5,7 +5,7 @@ namespace DotnetInventory.Services;
 
 public interface IInventoryService
 {
-    Task<Product> AddProductAsync(Product product);
+    Task<Product> AddProductAsync(CreateProductRequest product);
     Task<PagedResult<Product>> GetAllProductsAsync(ProductFilter filter);
     Task<Product?> GetProductByIdAsync(Guid id);
     Task<Product?> UpdateProductPriceAsync(Guid id, decimal price);

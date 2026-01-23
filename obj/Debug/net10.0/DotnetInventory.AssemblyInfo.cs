@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DotnetInventory")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3ff376a5368be70d659079a0b32d74954b699e22")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fdbf817b5ea6b39e8d2054701a271e8de5ba4a20")]
 [assembly: System.Reflection.AssemblyProductAttribute("DotnetInventory")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DotnetInventory")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
