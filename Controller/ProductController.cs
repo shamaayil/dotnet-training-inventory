@@ -20,10 +20,22 @@ public class ProductsController : ControllerBase
     // User or Admin can list/search
     [HttpGet]
     [Authorize(Roles = "User,Admin")] 
-    public async Task<ActionResult<List<ProductResponse>>> GetAll()
+    public async Task<ActionResult<PagedResult<ProductResponse>>> GetAll([FromQuery] ProductFilter filter)
     {
-        var products = await _service.GetAllProductsAsync();
-        var response = products.Select(p => new ProductResponse(p.Id, p.Name, p.Price, p.Quantity));
+        var pagedProducts = await _service.GetAllProductsAsync(filter);
+        
+        // Map Domain Products to DTOs
+        var responseItems = pagedProducts.Items
+            .Select(p => new ProductResponse(p.Id, p.Name, p.Price, p.Quantity))
+            .ToList();
+
+        var response = new PagedResult<ProductResponse>(
+            responseItems, 
+            pagedProducts.TotalCount, 
+            pagedProducts.PageNumber, 
+            pagedProducts.PageSize
+        );
+
         return Ok(response);
     }
 

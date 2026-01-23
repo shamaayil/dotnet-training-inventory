@@ -1,6 +1,7 @@
 using DotnetInventory.Domain;
 using DotnetInventory.Data;
 using Microsoft.EntityFrameworkCore;
+using DotnetInventory.DTOs;
 
 namespace DotnetInventory.Services;
 
@@ -20,9 +21,39 @@ public class InventoryService : IInventoryService
         return product;
     }
 
-    public async Task<List<Product>> GetAllProductsAsync()
+    public async Task<PagedResult<Product>> GetAllProductsAsync(ProductFilter filter)
     {
-        return await _context.Products.ToListAsync();
+        var query = _context.Products.AsQueryable();
+        // Apply Filters
+        if (!string.IsNullOrWhiteSpace(filter.Name))
+        {
+            query = query.Where(p => p.Name.Contains(filter.Name));
+        }
+
+        if (filter.MinPrice.HasValue)
+        {
+            query = query.Where(p => p.Price >= filter.MinPrice.Value);
+        }
+
+        if (filter.MaxPrice.HasValue)
+        {
+            query = query.Where(p => p.Price <= filter.MaxPrice.Value);
+        }
+
+        // Calculate Total Count before pagination
+        var totalCount = await query.CountAsync();
+
+        // Apply Pagination
+        // Ensure valid page numbers/sizes
+        var page = filter.PageNumber < 1 ? 1 : filter.PageNumber;
+        var pageSize = filter.PageSize < 1 ? 10 : filter.PageSize;
+
+        var items = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PagedResult<Product>(items, totalCount, page, pageSize);
     }
 
     public async Task<Product?> GetProductByIdAsync(Guid id)
