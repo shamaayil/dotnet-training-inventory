@@ -31,15 +31,18 @@ public class GlobalExceptionMiddleware
     {
         context.Response.ContentType = "application/json";
 
+        // Retrieve the Correlation ID from items (set by CorrelationIdMiddleware)
+        var correlationId = context.Items["X-Correlation-Id"]?.ToString();
+
         var response = new ErrorResponse(
             Success: false,
             Message: "An internal server error occurred.",
-            Details: exception.Message // In production, you might want to hide this
+            Details: exception.Message, // In production, hide this
+            CorrelationId: correlationId 
         );
 
         context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
 
-        // specific handling for different exception types
         switch (exception)
         {
             case KeyNotFoundException:
@@ -57,4 +60,5 @@ public class GlobalExceptionMiddleware
     }
 }
 
-public record ErrorResponse(bool Success, string Message, string Details);
+// Added CorrelationId to the record
+public record ErrorResponse(bool Success, string Message, string Details, string? CorrelationId = null);

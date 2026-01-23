@@ -43,6 +43,8 @@ var app = builder.Build();
 
 app.UseHttpsRedirection();
 
+app.UseMiddleware<CorrelationIdMiddleware>();
+
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
 // Order matters here
