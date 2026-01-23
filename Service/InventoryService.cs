@@ -1,62 +1,65 @@
 using DotnetInventory.Domain;
+using DotnetInventory.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace DotnetInventory.Services;
 
 public class InventoryService : IInventoryService
 {
-    // In-memory storage (Singleton scope recommended in Program.cs)
-    private readonly List<Product> _products = new();
+    private readonly InventoryDbContext _context;
 
-    public Task<Product> AddProductAsync(Product product)
+    public InventoryService(InventoryDbContext context)
     {
-        _products.Add(product);
-        return Task.FromResult(product);
+        _context = context;
     }
 
-    public Task<List<Product>> GetAllProductsAsync()
+    public async Task<Product> AddProductAsync(Product product)
     {
-        return Task.FromResult(_products.ToList());
+        _context.Products.Add(product);
+        await _context.SaveChangesAsync();
+        return product;
     }
 
-    public Task<Product?> GetProductByIdAsync(Guid id)
+    public async Task<List<Product>> GetAllProductsAsync()
     {
-        var product = _products.FirstOrDefault(p => p.Id == id);
-        return Task.FromResult(product);
+        return await _context.Products.ToListAsync();
+    }
+
+    public async Task<Product?> GetProductByIdAsync(Guid id)
+    {
+        return await _context.Products.FindAsync(id);
     }
 
     public async Task<Product?> UpdateProductPriceAsync(Guid id, decimal price)
     {
-        var existing = await GetProductByIdAsync(id);
-        if (existing is null) return null;
+        var product = await _context.Products.FindAsync(id);
+        if (product is null) return null;
 
-        var updated = existing.UpdatePrice(price);
+        // Update the tracked entity directly
+        product.Price = price;
         
-        // Swap implementation for immutable record/class
-        _products.Remove(existing);
-        _products.Add(updated);
-
-        return updated;
+        await _context.SaveChangesAsync();
+        return product;
     }
 
     public async Task<Product?> UpdateProductQuantityAsync(Guid id, int quantity)
     {
-        var existing = await GetProductByIdAsync(id);
-        if (existing is null) return null;
+        var product = await _context.Products.FindAsync(id);
+        if (product is null) return null;
 
-        var updated = existing.UpdateQuantity(quantity);
-
-        _products.Remove(existing);
-        _products.Add(updated);
-
-        return updated;
+        product.Quantity = quantity;
+        
+        await _context.SaveChangesAsync();
+        return product;
     }
 
     public async Task<bool> DeleteProductAsync(Guid id)
     {
-        var existing = await GetProductByIdAsync(id);
-        if (existing is null) return false;
+        var product = await _context.Products.FindAsync(id);
+        if (product is null) return false;
 
-        _products.Remove(existing);
+        _context.Products.Remove(product);
+        await _context.SaveChangesAsync();
         return true;
     }
 }

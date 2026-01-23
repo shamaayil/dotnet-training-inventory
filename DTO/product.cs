@@ -11,9 +11,11 @@ public record CreateProductRequest(
 );
 
 public record UpdatePriceRequest(
-    [Range(0.01, double.MaxValue, ErrorMessage = "Price must be greater than 0")] decimal NewPrice
+    [Range(0.01, double.MaxValue, ErrorMessage = "Price must be greater than 0")] 
+    decimal NewPrice
 );
 
 public record UpdateQuantityRequest(
-    [Range(0, int.MaxValue, ErrorMessage = "Quantity cannot be negative")] int NewQuantity
+    [Range(0, int.MaxValue, ErrorMessage = "Quantity cannot be negative")] 
+    int NewQuantity
 );
